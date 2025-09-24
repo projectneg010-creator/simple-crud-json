@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Item</title>
+</head>
+<body>
+    <h1>Edit Item</h1>
+    <form action="/<%= item.id %>?_method=PUT" method="POST">
+        <input type="text" name="item[name]" value="<%= item.name %>" required>
+        <input type="text" name="item[description]" value="<%= item.description %>" required>
+        <button type="submit">Update</button>
+    </form>
+    <a href="/">Back</a>
+</body>
+</html>
