@@ -5,12 +5,21 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
+
+// Path to JSON database file
 const dbPath = path.join(__dirname, "data", "items.json");
+
+// Auto-create data folder and JSON file if missing
+if (!fs.existsSync(dbPath)) {
+    fs.mkdirSync(path.join(__dirname, "data"), { recursive: true });
+    fs.writeFileSync(dbPath, "[]", "utf8");
+}
 
 // Middleware
 app.set("view engine", "ejs");
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
+app.use(express.static("public")); // for CSS or JS if needed
 
 // Helper functions
 function readItems() {
@@ -23,15 +32,19 @@ function writeItems(items) {
 }
 
 // Routes
+
+// Home — list all items
 app.get("/", (req, res) => {
     const items = readItems();
     res.render("index", { items });
 });
 
+// New item form
 app.get("/new", (req, res) => {
     res.render("new");
 });
 
+// Create item
 app.post("/", (req, res) => {
     const items = readItems();
     const newItem = {
@@ -44,12 +57,15 @@ app.post("/", (req, res) => {
     res.redirect("/");
 });
 
+// Edit item form
 app.get("/:id/edit", (req, res) => {
     const items = readItems();
     const item = items.find(i => i.id === req.params.id);
+    if (!item) return res.status(404).send("Item not found");
     res.render("edit", { item });
 });
 
+// Update item
 app.put("/:id", (req, res) => {
     const items = readItems();
     const index = items.findIndex(i => i.id === req.params.id);
@@ -61,6 +77,7 @@ app.put("/:id", (req, res) => {
     res.redirect("/");
 });
 
+// Delete item
 app.delete("/:id", (req, res) => {
     let items = readItems();
     items = items.filter(i => i.id !== req.params.id);
@@ -68,7 +85,8 @@ app.delete("/:id", (req, res) => {
     res.redirect("/");
 });
 
-// Start Server
-app.listen(3000, () => {
-    console.log("Server started on http://localhost:3000");
+// Start server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server started on port ${PORT}`);
 });
